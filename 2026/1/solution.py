@@ -1,6 +1,12 @@
 """
 Advent Of Code 2026 day 1
 
+Fairly easy, my initial solution used sorting and slicing to get the top 3 keys.
+
+Afterward, Codex suggested Counter and nsmallest/most_common is more efficient.
+
+That approach is more efficient for large datasets, but leaving my solution intact
+
 """
 
 # import system modules
@@ -15,8 +21,7 @@ from aoc import AdventOfCode  # pylint: disable=import-error
 TEMPLATE_VERSION = "20251203"
 
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(levelname)s:%(filename)s:%(lineno)d - %(message)s"
+    level=logging.INFO, format="%(levelname)s:%(filename)s:%(lineno)d - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -36,6 +41,21 @@ def solve(input_value, part):
     return prod([k for k, v in target_keys])
 
 
+# Codex solution, seems twice as fast as mine, need to remember that Counter exists
+# from collections import Counter
+# from heapq import nsmallest
+# from math import prod
+
+# def solve(input_value, part):
+#     counts = Counter(map(int, input_value))
+
+#     if part == 2:
+#         targets = nsmallest(3, counts, key=counts.get)
+#     else:
+#         targets = [key for key, _ in counts.most_common(3)]
+
+#     logger.debug("Selected keys: %s", targets)
+#     return prod(targets)
 
 YEAR = 2026
 DAY = 1
