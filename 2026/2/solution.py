@@ -15,24 +15,35 @@ from aoc import AdventOfCode  # pylint: disable=import-error
 TEMPLATE_VERSION = "20251203"
 
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(levelname)s:%(filename)s:%(lineno)d - %(message)s"
+    level=logging.INFO, format="%(levelname)s:%(filename)s:%(lineno)d - %(message)s"
 )
 logger = logging.getLogger(__name__)
 
-MAP_SEGMENT="roygbv"
+MAP_SEGMENT = "roygbv"
+
 
 def map_distances():
+    """Map distances between colors in the MAP_SEGMENT."""
     distances = defaultdict(dict)
     for i, color in enumerate(MAP_SEGMENT):
         for j, other_color in enumerate(MAP_SEGMENT):
             if i == j:
                 distances[color][other_color] = len(MAP_SEGMENT)
             else:
-                distances[color][other_color] = ((j - i) + len(MAP_SEGMENT)) % len(MAP_SEGMENT)
-            logger.debug("Distance from %s-%s to %s-%s: %s", i, color, j,other_color, distances[color][other_color])
-    
+                distances[color][other_color] = ((j - i) + len(MAP_SEGMENT)) % len(
+                    MAP_SEGMENT
+                )
+            logger.debug(
+                "Distance from %s-%s to %s-%s: %s",
+                i,
+                color,
+                j,
+                other_color,
+                distances[color][other_color],
+            )
+
     return distances
+
 
 def solve(input_value, part):
     """
@@ -44,32 +55,46 @@ def solve(input_value, part):
         for line in input_value:
             logger.debug("Processing line: %s", line)
             moves = 0
-            current_position = 'r'
+            current_position = "r"
             for move in line:
-                logger.debug("Current Position: %s, Next Move: %s, spaces: %s", current_position, move, distances[current_position][move])
+                logger.debug(
+                    "Current Position: %s, Next Move: %s, spaces: %s",
+                    current_position,
+                    move,
+                    distances[current_position][move],
+                )
                 moves += distances[current_position][move]
                 current_position = move
-                logger.debug("Move: %s, Current Position: %s, Moves: %s", move, current_position, moves)
+                logger.debug(
+                    "Move: %s, Current Position: %s, Moves: %s",
+                    move,
+                    current_position,
+                    moves,
+                )
             logger.debug("Total moves for line '%s': %s", line, moves)
         return moves
     for line in input_value:
         program = Counter(line)
         logger.debug("Program Counter for line '%s': %s", line, program)
-        current_position = 'r'
+        current_position = "r"
         distance_traveled = 0
         while program:
             current_distances = distances[current_position]
-            next_move = max(program, key=lambda x: current_distances[x])
+            next_move = max(program, key=current_distances.__getitem__)
             moves = current_distances[next_move]
             distance_traveled += moves
             current_position = next_move
             program[next_move] -= 1
             if program[next_move] == 0:
                 del program[next_move]
-            logger.debug("Next Move: %s, Current Position: %s, Moves: %s", next_move, current_position, moves)
-        logger.debug("Total moves for line '%s': %s", line, distance_traveled)        
+            logger.debug(
+                "Next Move: %s, Current Position: %s, Moves: %s",
+                next_move,
+                current_position,
+                moves,
+            )
+        logger.debug("Total moves for line '%s': %s", line, distance_traveled)
     return distance_traveled
-
 
 
 YEAR = 2026

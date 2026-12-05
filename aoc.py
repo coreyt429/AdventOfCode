@@ -7,6 +7,7 @@ import sys
 import json
 import re
 import logging
+from io import StringIO
 from dataclasses import dataclass
 from datetime import datetime
 import subprocess
@@ -505,9 +506,16 @@ class AdventOfCode:
             - file handle
         """
         if self.cfg.test_mode:
-            file_name = f"{self.session.year}/{self.session.day}/example.txt"
-            logger.info("Using example input file: %s", file_name)
-            return open(file_name, "r", encoding="utf-8")
+            example_file = f"{self.session.year}/{self.session.day}/example.txt"
+            logger.info("Using example input file: %s", example_file)
+            try:
+                return open(example_file, "r", encoding="utf-8")
+            except FileNotFoundError:
+                logger.warning(
+                    "Example input file %s not found; continuing with empty input",
+                    example_file,
+                )
+                return StringIO("")
         if file_name is None:
             file_name = f"{self.session.year}/{self.session.day}/input.txt"
         try:
