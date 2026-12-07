@@ -361,24 +361,8 @@ class Player:
 
         # identify nearest targets from shortest paths
         nearest_targets = [path[-1] for path in shortest_paths]
-        # choose the target that comes first in the original order
-        opponent_set = set()
-        opponent_dict = {}
-        for target in nearest_targets:
-            # get the opponent(s) square can attack
-            _, opponents = self.square_can_attack(target)
-            opponent_dict[target] = opponents
-            opponent_set.update([opponent.pos for opponent in opponents])
-        # get the closest opponent
-        nearest_opponent = self.eval_points(opponent_set)
-        # find targets that can attack nearest opponent
-        possible_targets = set()
-        for target in nearest_targets:
-            for opponent in opponent_dict[target]:
-                if opponent.pos == nearest_opponent:
-                    possible_targets.add(target)
-        # which target matches our selection rule
-        target = self.eval_points(possible_targets)
+        # Break ties by the destination square's reading order.
+        target = self.eval_points(nearest_targets)
         self.graph.add_node(target)
         neighbors = self.grid.get_neighbors(
             point=target, directions=self.directions, invalid=["#", "G", "E"]
@@ -418,9 +402,7 @@ class Player:
         ]
         # in a tie, the adjacent target with the fewest hit points which is first in
         # reading order is selected.
-        for target in self.container:
-            if target in min_targets:
-                break
+        target = min(min_targets)
         # The unit deals damage equal to its attack power to the selected target, reducing
         # its hit points by that amount.
         # print(f"{self} attacks {target}")
@@ -510,7 +492,7 @@ def play_game(game_map, elf_attack=3):
             line = line.replace("     ", "    ")
         # print('\n'.join(map_list))
         # part 2 short circuit on first elf death
-        for player in game.players:
+        for player in game.players.players:
             if (
                 player.team == "E"
                 and player.stats["attack"] > 3
@@ -525,7 +507,11 @@ def play_game(game_map, elf_attack=3):
     # for player in players.players:
     #     print(f"player: {player}, alive: {player.alive}")
     elf_losses = len(
-        [player for player in game.players if player.team == "E" and not player.alive]
+        [
+            player
+            for player in game.players.players
+            if player.team == "E" and not player.alive
+        ]
     )
     return completed_turns * sum(remaining_hit_points), winner, elf_losses
 
@@ -540,7 +526,7 @@ def solve(input_value, part):
         return score
 
     if part == 2:
-        elf_power = 34
+        elf_power = 3
         elf_losses = -1
         while elf_losses != 0:
             elf_power += 1
