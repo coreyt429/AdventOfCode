@@ -36,6 +36,7 @@ def print_lights(grid):
                 print()
     return
 
+
 def diagonal_walk_grid(grid_size):
     """Generate the coordinates of the grid in a diagonal walk order."""
     for total in range(2 * grid_size - 1):
@@ -43,12 +44,14 @@ def diagonal_walk_grid(grid_size):
             col = total - row
             yield row, col
 
+
 def get_first_light(lights):
     """Get the first light to place on the grid."""
     for light, connections in lights.items():
         if len(connections) == 2:
             return light
     return next(iter(lights))
+
 
 def map_lights(lights):
     """Map the lights onto a grid based on their connections."""
